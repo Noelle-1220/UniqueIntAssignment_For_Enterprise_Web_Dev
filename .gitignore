@@ -1,3 +1,6 @@
 node_modules/
 .vscode/
 *.log
+hw02/sample_inputs/partner_*
+hw02/sample_results/*matrixfile1*
+hw02/sample_results/*easy_sample*
