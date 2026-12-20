@@ -86,23 +86,48 @@ class UniqueInt {
 const inputDir = __dirname + '/../../sample_inputs';
 const resultDir = __dirname + '/../../sample_results';
 
-// Collect any file names typed after the command (for example: node UniqueInt.js sample_02.txt).
+// Returns the file name found after the last slash or backslash of a path.
+function baseName(filePath) {
+  let cut = -1;
+  for (let i = 0; i < filePath.length; i++) {
+    if (filePath[i] === '/' || filePath[i] === '\\') cut = i;
+  }
+  return filePath.substring(cut + 1);
+}
+
+// Collect any file names or paths typed after the command (for example: node UniqueInt.js sample_02.txt).
 // A plain loop does the copying, so no built-in array method is needed.
 let files = [];
 for (let i = 2; i < process.argv.length; i++) files[files.length] = process.argv[i];
 
 // When no names were typed, process every file in the sample_inputs folder.
-if (files.length === 0) files = fs.readdirSync(inputDir);
+// If that folder is missing, explain what to do instead of crashing.
+if (files.length === 0) {
+  if (!fs.existsSync(inputDir)) {
+    console.log('The sample_inputs folder was not found at: ' + inputDir);
+    console.log('Create it and add the input files, or run: node UniqueInt.js path/to/input.txt');
+    process.exit(1);
+  }
+  files = fs.readdirSync(inputDir);
+}
 
 for (const name of files) {
+  // Use the file inside sample_inputs when it exists there, otherwise treat the name as a direct path.
+  let inputPath = inputDir + '/' + name;
+  if (!fs.existsSync(inputPath)) inputPath = name;
+  if (!fs.existsSync(inputPath)) {
+    console.log(name + '  |  file not found, skipped');
+    continue;
+  }
+
   // Note the memory in use and the clock before the work begins.
   const memBefore = process.memoryUsage().heapUsed;
   const t0 = process.hrtime.bigint();
 
-  UniqueInt.processFile(inputDir + '/' + name, resultDir + '/' + name + '_results.txt');
+  UniqueInt.processFile(inputPath, resultDir + '/' + baseName(name) + '_results.txt');
 
   // Measure the time and memory the work used, then print them.
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
   const bytes = process.memoryUsage().heapUsed - memBefore;
-  console.log(name + '  |  time: ' + ms.toFixed(3) + ' ms  |  memory: ' + bytes + ' bytes');
+  console.log(baseName(name) + '  |  time: ' + ms.toFixed(3) + ' ms  |  memory: ' + bytes + ' bytes');
 }
